@@ -1,0 +1,79 @@
+@startuml cover-engine-pipeline
+' UML activity diagram of the cover generation pipeline (cover_engine package).
+' Render with:  plantuml -tsvg docs/pipeline.puml
+title Cover generation pipeline (cover_engine)
+
+|CLI|
+start
+:python -m cover_engine cover TRACK … [--pick B]
+(or: render TRACK score.json);
+
+|Listening\nanalyze.py|
+:load_audio()
+ffmpeg → 44.1 kHz stereo;
+if (stems.npz cached?) then (no)
+  :separate()
+  Demucs htdemucs on GPU
+  → drums · bass · other · vocals;
+else (yes)
+endif
+:beat_track() → bar grid
+find main 16-bar groove;
+:per stem: fold loop (1/2/4/8 bars)
+envelope · hits · brightness · pitch;
+:delay_embed_3d()
+loop → closed 3D "sculpture";
+:analysis.json]
+
+|Attractor fitting\nattractors.py · sheet.py|
+:library()
+7 chaotic systems × 3 params
+(RK4, cached once);
+:best_fits() per stem
+rotation search, oriented F-score;
+:fits_<stem>.json]
+:listening_sheet() + form_sheet();
+:listening_sheet.png
+form_sheet.png]
+
+|Composer\ncompose.py · style.toml|
+if (command?) then (cover)
+  :candidates(): rank stems × attractors
+  score_for(): every value from a sound
+  feature via style.toml;
+  |Painter\nrender.py|
+  :render() 900 px previews → contact_sheet.jpg
+  + candidate_A/B/C.json]
+  |Composer\ncompose.py · style.toml|
+  :pick candidate (--pick, default A);
+else (render)
+  |CLI|
+  :hand-edited score.json;
+endif
+
+|Painter\nrender.py|
+:Oil(): domain-warped slick
+(seeded by track);
+:form_points(): attractor trajectory
+from fit (stem · system);
+:for echo k = n … 0:
+scale · twist · ripple → refract
+draw → submerge(depth) → fade;
+:oil.surface(): darken · thin-film fringes
+specular sheen · vignette · dither/grain;
+:cover.png (3000 × 3000)
+cover.formulas.md]
+if (--finish?) then (yes)
+  :finish(): SDXL + ControlNet img2img
+  (control image = the form's own lines)
+  lock lines back in · structure check;
+  :cover_finished.png]
+else (no)
+endif
+stop
+
+legend right
+  Shapes ending in ] are files written to work/<track>/.
+  Score = stem, attractor system, position, size, depth, echo (count, spread, sink, decay, twist, ripple), sheen.
+endlegend
+@enduml

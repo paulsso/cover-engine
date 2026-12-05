@@ -1,0 +1,14 @@
+torch
+torchaudio
+demucs
+librosa
+soundfile
+numpy
+scipy
+matplotlib
+pillow
+skia-python
+diffusers
+transformers
+accelerate
+safetensors

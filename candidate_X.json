@@ -1,0 +1,38 @@
+{
+  "concept": "The bass stem as a Aizawa attractor rising from the oil, trailed by 2 echoes.",
+  "ground": {
+    "sheen": 0.417,
+    "light_angle": 210
+  },
+  "form": {
+    "stem": "bass",
+    "system": "Aizawa",
+    "mode": "glow",
+    "x": 0.5,
+    "y": 0.42,
+    "size": 0.498,
+    "rotation": 0,
+    "depth": 0.472,
+    "weight": 1.112,
+    "why": "the bass stem (bass) carries 20% of the groove; its loop matches the R\u00f6ssler attractor (0.37)"
+  },
+  "echo": {
+    "count": 6,
+    "decay": 0.533,
+    "spread": 0.123,
+    "sink": 0.193,
+    "twist": -6.0,
+    "ripple": 1
+  },
+  "derived": {
+    "size, weight": "share of groove 20%",
+    "depth": "stem brightness 237 Hz",
+    "mode": "crest 3.25 (punchy \u2192 glow)",
+    "echo count, decay": "crest 3.25 (lower = more sustained)",
+    "echo spread": "stereo width 0.01 (capped to stay on the canvas)",
+    "echo sink, ripple": "bar-to-bar variation 0.138",
+    "echo twist": "key G minor",
+    "sheen": "mix brightness 1350 Hz",
+    "light angle": "key root G"
+  }
+}
