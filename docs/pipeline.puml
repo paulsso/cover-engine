@@ -63,13 +63,6 @@ draw → submerge(depth) → fade;
 specular sheen · vignette · dither/grain;
 :cover.png (3000 × 3000)
 cover.formulas.md]
-if (--finish?) then (yes)
-  :finish(): SDXL + ControlNet img2img
-  (control image = the form's own lines)
-  lock lines back in · structure check;
-  :cover_finished.png]
-else (no)
-endif
 stop
 
 legend right

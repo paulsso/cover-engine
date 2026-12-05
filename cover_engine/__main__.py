@@ -7,7 +7,7 @@
   python -m cover_engine analyze TRACK             stems, analysis and sheets only
   python -m cover_engine random                    print a random track path
 
-Options shared by cover/render: --style FILE (default style.toml), --no-finish, --out DIR.
+Options shared by cover/render: --style FILE (default style.toml), --out DIR.
 """
 import argparse
 import json
@@ -18,8 +18,7 @@ from pathlib import Path
 
 from .analyze import ROOT, analyze
 from .compose import candidates, load_style
-from .formulas import stem_color
-from .render import _seed, formulas_markdown, render
+from .render import formulas_markdown, render
 from .sheet import LETTERS, contact_sheet, form_sheet, listening_sheet
 
 AUDIO = {".mp3", ".wav", ".flac", ".aif", ".aiff", ".ogg", ".m4a"}
@@ -44,35 +43,16 @@ def _prepare(track: Path):
     return a, cache
 
 
-def _final(score: dict, a: dict, cache: Path, out_dir: Path, name: str, style: dict, finish: bool):
-    """Render at 3000 px, write formulas, and optionally run the finishing pass."""
-    img, info, form = render(score, a, cache, S=3000, with_form=True)
+def _final(score: dict, a: dict, cache: Path, out_dir: Path, name: str):
+    """Render at 3000 px and write the score and formulas next to it."""
+    img, info = render(score, a, cache, S=3000)
     img.save(out_dir / f"{name}.png")
     (out_dir / f"{name}.json").write_text(json.dumps(score, indent=2))
     (out_dir / f"{name}.formulas.md").write_text(formulas_markdown(info, score, a))
     print(f"  {out_dir / (name + '.png')}")
-    if not finish:
-        return
-    import torch
-    from .finish import finish as run_finish
-    fs = style["finish"]
-    try:
-        out, raw, ctrl, kept = run_finish(img, form, stem_color(a["stems"][score["form"]["stem"]]),
-                                          _seed(a["slug"]), fs["strength"], fs["control"], fs["lock"],
-                                          int(fs["steps"]))
-    except torch.OutOfMemoryError:
-        print("  finishing pass skipped: not enough free GPU memory even in low-VRAM mode. "
-              "Close GPU-heavy programs and re-run, or use --no-finish.")
-        return
-    out.save(out_dir / f"{name}_finished.png")
-    print(f"  {out_dir / (name + '_finished.png')}  (structure kept {kept:.2f})")
-    if kept < fs["min_structure"]:
-        print("  warning: the finish drifted from the geometry; lower [finish] strength or raise "
-              "lock in style.toml so the published equations still describe the cover")
 
 
 def cmd_cover(args, style):
-    finish = style["finish"]["enabled"] and not args.no_finish
     for i, track in enumerate(_tracks(args), 1):
         t0 = time.time()
         print(f"[{i}] {track.name}")
@@ -91,7 +71,7 @@ def cmd_cover(args, style):
         pick = args.pick.upper()
         if pick not in LETTERS[:len(cands)]:
             raise SystemExit(f"--pick {pick}: only {LETTERS[:len(cands)]} exist for this track")
-        _final(cands[LETTERS.index(pick)], a, cache, out_dir, "cover", style, finish)
+        _final(cands[LETTERS.index(pick)], a, cache, out_dir, "cover")
         print(f"  done in {time.time() - t0:.0f}s -> {out_dir}")
 
 
@@ -103,7 +83,7 @@ def cmd_render(args, style):
     name = Path(args.score).stem
     if (out_dir / f"{name}.json").resolve() == Path(args.score).resolve():
         name += "_render"                                  # don't overwrite the score being read
-    _final(score, a, cache, out_dir, name, style, style["finish"]["enabled"] and not args.no_finish)
+    _final(score, a, cache, out_dir, name)
 
 
 def main():
@@ -113,7 +93,6 @@ def main():
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--style", default=str(ROOT / "style.toml"))
     common.add_argument("--out", default=str(ROOT / "out"))
-    common.add_argument("--no-finish", action="store_true", help="skip the SDXL finishing pass")
 
     p = sub.add_parser("cover", parents=[common], help="full pipeline")
     p.add_argument("tracks", nargs="*")

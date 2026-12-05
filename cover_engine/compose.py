@@ -24,8 +24,6 @@ DEFAULTS = {
              "twist": 6.0, "ripple": [0.1, 0.6]},
     "ground": {"sheen": [0.25, 0.5]},
     "candidates": {"count": 3},
-    "finish": {"enabled": True, "strength": 0.7, "control": 0.9, "lock": 0.85, "steps": 30,
-               "min_structure": 0.8},
 }
 # which (stem rank, attractor rank) pairs make up candidates A, B, C ...: contrast first
 CANDIDATE_ORDER = [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)]

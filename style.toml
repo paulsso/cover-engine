@@ -1,4 +1,4 @@
-# Cover engine style: every knob the automatic composer and the finishing pass use.
+# Cover engine style: every knob the automatic composer uses.
 # Edit, re-run `python -m cover_engine cover TRACK`, compare. Missing keys fall back to defaults.
 #
 # "→" comments say which sound feature drives a value. Ranges are [quiet track, extreme track].
@@ -31,11 +31,3 @@ sheen = [0.25, 0.5]       # → brightness of the whole mix
 
 [candidates]
 count = 3                 # contrasting compositions per track (shown on the contact sheet)
-
-[finish]
-enabled = true            # SDXL + ControlNet oil-surface pass
-strength = 0.7            # how much the model may repaint (0-1)
-control = 0.9             # how strongly it follows the form's lines
-lock = 0.85               # how much of the exact procedural lines is restored afterwards
-steps = 30
-min_structure = 0.8       # warn if the finished cover drifts further than this from the equations
