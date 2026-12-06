@@ -42,10 +42,6 @@ NODES = [
     ("echo", 4, "action", "for echo k = n … 0:\nscale · twist · ripple → refract\ndraw → submerge(depth) → fade"),
     ("surface", 4, "action", "oil.surface(): darken · thin-film\nfringes · specular sheen · vignette\n+ dither / grain"),
     ("cover", 4, "file", "cover.png (3000 × 3000)\ncover.formulas.md"),
-    ("finq", 4, "decision", "--finish?"),
-    ("finish", 4, "action", "finish(): SDXL + ControlNet\nimg2img, guided by the form's lines\nlock lines back · structure check"),
-    ("fpng", 4, "file", "cover_finished.png"),
-    ("m3", 4, "merge", ""),
     ("end", 4, "end", ""),
 ]
 
@@ -174,14 +170,8 @@ arrow([pr, (pos["m2"][0], pr[1]), top("m2")])
 hb = bottom("hand")
 arrow([hb, (hb[0], pos["m2"][1]), side("m2", -1)])
 for a, b in [("m2", "oil"), ("oil", "form"), ("form", "echo"), ("echo", "surface"),
-             ("surface", "cover"), ("cover", "finq")]:
+             ("surface", "cover"), ("cover", "end")]:
     auto(a, b)
-auto("finq", "finish", "yes")
-for a, b in [("finish", "fpng"), ("fpng", "m3"), ("m3", "end")]:
-    auto(a, b)
-fr = side("finq", 1)
-xf = pos["finq"][0] + 1.58
-arrow([fr, (xf, fr[1]), (xf, pos["m3"][1]), side("m3", 1)], "no", 0, dx=0.05, dy=0.05)
 
 ax.add_patch(Rectangle((0, -H), W, 0.85, fc="white", ec="#c9c9d1", lw=1, zorder=3))
 ax.text(0.2, -H + 0.42,

@@ -8,7 +8,3 @@ scipy
 matplotlib
 pillow
 skia-python
-diffusers
-transformers
-accelerate
-safetensors

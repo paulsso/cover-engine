@@ -202,7 +202,7 @@ def form_points(form: dict, analysis: dict, cache) -> tuple[np.ndarray, dict]:
     return f.points, {"system": "sculpture", "equation": f.equation, "derivation": f.derivation}
 
 
-def render(score: dict, analysis: dict, cache, S: int = 3000, with_form: bool = False):
+def render(score: dict, analysis: dict, cache, S: int = 3000) -> tuple[Image.Image, dict]:
     seed = _seed(analysis["slug"])                      # same track -> same oil
     rng = np.random.default_rng(seed)
     oil = Oil(S, rng)
@@ -228,7 +228,6 @@ def render(score: dict, analysis: dict, cache, S: int = 3000, with_form: bool = 
     twist = float(echo.get("twist", 0))
     ripple = float(np.clip(echo.get("ripple", 0.3), 0, 1))
 
-    form_img = np.zeros((S, S, 3), np.float32) if with_form else None
     for k in list(range(count, 0, -1)) + [0]:          # deepest echo first, the form last
         d_k = float(np.clip(depth + sink * k, 0, 1))
         src = p2 if k == 0 else p2[: max(400, int(len(p2) * 0.35 / k))]   # echoes thin out into rings
@@ -240,16 +239,13 @@ def render(score: dict, analysis: dict, cache, S: int = 3000, with_form: bool = 
             img += _blur(layer, 0.012 * S)[..., :3] * 0.6
         a = layer[..., 3:4] / 255.0
         img = img * (1 - a) + layer[..., :3]
-        if with_form:                                   # the lines alone, for the finishing pass
-            form_img = form_img * (1 - a) + layer[..., :3]
 
     g = score.get("ground", {})
     img = oil.surface(img, float(np.clip(g.get("sheen", 0.4), 0, 1)), float(g.get("light_angle", 300)))
     img += rng.normal(0, 1.1, img.shape[:2]).astype(np.float32)[..., None]   # grain + anti-banding dither
     info = dict(info, stem=form["stem"], echo=dict(count=count, spread=spread, sink=sink,
                                                    decay=decay, twist=twist, ripple=ripple))
-    out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
-    return (out, info, form_img) if with_form else (out, info)
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB"), info
 
 
 def formulas_markdown(info: dict, score: dict, analysis: dict) -> str:

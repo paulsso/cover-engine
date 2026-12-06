@@ -4,7 +4,7 @@ Record covers generated from the music itself. Each track is split into stems; o
 repeating loop is unfolded into a 3D "sculpture" (delay embedding), matched to a real
 strange attractor (Lorenz, Rössler, Thomas, Aizawa, Halvorsen, Chen, Dadras), and drawn rising
 out of black oil, trailed by its own echoes. The attractor's equations are written next to
-every cover. An optional local SDXL pass adds a physical oil surface without moving the lines.
+every cover.
 
 Fully local and deterministic: the same track and style always give the same cover.
 
@@ -18,7 +18,6 @@ python -m cover_engine cover path/to/track.mp3          # one track
 python -m cover_engine cover a.wav b.flac               # several
 python -m cover_engine cover --random 5                 # five random tracks from ~/Music
 python -m cover_engine cover track.mp3 --pick B         # use candidate B as the cover
-python -m cover_engine cover track.mp3 --no-finish      # skip the SDXL pass (fast)
 ```
 
 ## What you get, in `out/<track>/`
@@ -28,22 +27,21 @@ python -m cover_engine cover track.mp3 --no-finish      # skip the SDXL pass (fa
 | `contact_sheet.jpg` | 3 contrasting candidates (A, B, C): different stems / attractors |
 | `candidate_A.json` … | the score behind each candidate (editable) |
 | `cover.png` | the chosen candidate at 3000 × 3000 |
-| `cover_finished.png` | same, after the SDXL oil-surface pass |
 | `cover.formulas.md` | the attractor's equations and how they were derived (liner notes) |
 | `cover.json` | the score used, including `derived`: which sound feature set which value |
 | `listening_sheet.png`, `form_sheet.png` | what the analysis heard, and the attractor matches per stem |
 
 ## Experimenting
 
-1. **Change the rules:** edit `style.toml` (sizes, depths, echo behaviour, finish strength,
+1. **Change the rules:** edit `style.toml` (sizes, depths, echo behaviour, sheen,
    which stem to prefer, number of candidates) and re-run `cover`. Analysis is cached, so
-   re-runs take seconds (plus ~20 s for the finish).
+   re-runs take seconds.
 2. **Hand-tweak one cover:** copy a `candidate_*.json`, edit it (e.g. change `system`, move
    `x`/`y`, add echoes), then:
    ```bash
    python -m cover_engine render track.mp3 my_version.json
    ```
-   Output goes to `out/<track>/my_version.png` (+ `_finished.png`).
+   Output goes to `out/<track>/my_version.png`.
 3. **Try another style file side by side:** `--style experiments/wide.toml --out out_wide`.
 
 Valid `system` values: `Lorenz`, `Rössler`, `Thomas`, `Aizawa`, `Halvorsen`, `Chen`, `Dadras`
@@ -63,18 +61,10 @@ See `docs/pipeline.png` (source: `docs/pipeline.puml`).
    loop regularity × attractor match and derives every parameter from a sound feature.
 4. **Paint** (`render.py`): marbled black oil, the attractor with depth-dependent emergence,
    echoes that expand, sink and fade, thin-film fringes and sheen.
-5. **Finish** (`finish.py`, optional): SDXL + canny ControlNet image-to-image, guided by the
-   form's own lines; the exact lines are locked back in and a structure score checks that the
-   published equations still describe the picture.
 
 ## Notes
 
-- **GPU memory:** the finish needs ~6 GB of free VRAM. With a game open it retries in a
-  low-VRAM mode and, if that still doesn't fit, skips the finish and keeps `cover.png`.
-  Re-run later with `render track.mp3 out/<track>/cover.json` to finish it (writes
-  `cover_render_finished.png`).
+- **GPU:** only stem separation uses it (Demucs); with a game open it falls back to the CPU.
 - **Disk:** cached stems are ~70 MB per track in `work/`; delete `work/<track>/` to free it.
-- **Licenses:** Demucs (MIT); SDXL base 1.0 (CreativeML Open RAIL++-M, commercial use allowed
-  under its use restrictions); the ControlNet and fp16 VAE are from the diffusers/community
-  repos on Hugging Face. Check each model card before commercial release.
+- **Licenses:** Demucs (MIT).
 - The earlier Claude art-director version lives in `archive/` (see `archive/README.md`).
